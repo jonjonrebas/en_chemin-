@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Chemin des Patterns — Une invitation à voir autrement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --white: #FAFAF8;
+    --ink: #1A1814;
+    --ink-light: #4A4740;
+    --gold: #B8860B;
+    --gold-light: #D4A017;
+    --gold-pale: #F5EDD6;
+    --warm-gray: #E8E4DC;
+    --line: #D8D2C4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--white);
+    color: var(--ink);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.85;
+    overflow-x: hidden;
+  }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: var(--gold);
+    width: 0%;
+    z-index: 1000;
+    transition: width 0.1s linear;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(250,250,248,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+
+  .nav-chapters {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .nav-chapters a {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-chapters a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 80px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 7vw, 96px);
+    font-weight: 300;
+    line-height: 1.08;
+    max-width: 14ch;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-subtitle {
+    margin-top: 40px;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--ink-light);
+    max-width: 48ch;
+    line-height: 1.9;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 60px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.2s forwards;
+    transition: color 0.2s;
+  }
+
+  .hero-cta:hover { color: var(--gold); }
+
+  .hero-cta::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 1px;
+    background: currentColor;
+    transition: width 0.3s;
+  }
+
+  .hero-cta:hover::after { width: 72px; }
+
+  .hero-ornament {
+    position: absolute;
+    right: -60px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 320px;
+    font-weight: 300;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--line);
+    line-height: 1;
+    user-select: none;
+    opacity: 0;
+    animation: fadeIn 2s ease 1.5s forwards;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 100px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 300;
+    line-height: 1.15;
+    margin-bottom: 40px;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  p {
+    color: var(--ink-light);
+    margin-bottom: 24px;
+    max-width: 65ch;
+  }
+
+  p strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--line);
+    margin: 0;
+  }
+
+  /* ── QUESTION CARDS ── */
+  .question-block {
+    background: var(--gold-pale);
+    border-left: 3px solid var(--gold);
+    padding: 32px 40px;
+    margin: 48px 0;
+    max-width: 65ch;
+    position: relative;
+  }
+
+  .question-block::before {
+    content: '?';
+    position: absolute;
+    top: -14px;
+    left: 32px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-style: italic;
+    color: var(--gold);
+    background: var(--gold-pale);
+    padding: 0 8px;
+  }
+
+  .question-block p {
+    color: var(--ink);
+    font-style: italic;
+    font-size: 17px;
+    margin: 0;
+  }
+
+  /* ── EXAMPLES GRID ── */
+  .examples-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+    margin: 48px 0;
+    background: var(--line);
+  }
+
+  .example-card {
+    background: var(--white);
+    padding: 36px 32px;
+    transition: background 0.2s;
+  }
+
+  .example-card:hover { background: var(--gold-pale); }
+
+  .example-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .example-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+
+  .example-text {
+    font-size: 14.5px;
+    color: var(--ink-light);
+    line-height: 1.75;
+    margin: 0;
+  }
+
+  .example-pattern {
+    margin-top: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── HIERARCHY VISUAL ── */
+  .hierarchy {
+    margin: 48px 0;
+    max-width: 520px;
+  }
+
+  .hierarchy-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.2s;
+    padding-left: 0;
+    cursor: default;
+  }
+
+  .hierarchy-row:hover { padding-left: 8px; }
+
+  .hierarchy-level {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    width: 28px;
+    text-align: right;
+  }
+
+  .hierarchy-bar {
+    height: 2px;
+    background: var(--gold);
+    opacity: 0.3;
+    transition: opacity 0.2s, width 0.2s;
+  }
+
+  .hierarchy-row:hover .hierarchy-bar { opacity: 1; }
+
+  .hierarchy-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--ink);
+  }
+
+  .hierarchy-sub {
+    font-size: 12px;
+    color: var(--ink-light);
+    font-style: italic;
+    margin-left: auto;
+  }
+
+  /* ── BIG QUOTE ── */
+  .big-quote {
+    padding: 80px;
+    text-align: center;
+    background: var(--ink);
+    margin: 0;
+  }
+
+  .big-quote blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--white);
+    max-width: 24ch;
+    margin: 0 auto;
+  }
+
+  .big-quote cite {
+    display: block;
+    margin-top: 32px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  /* ── INTERACTIVE ACCORDION ── */
+  .accordion {
+    margin: 48px 0;
+    max-width: 65ch;
+  }
+
+  .accordion-item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .accordion-trigger {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--ink);
+    gap: 16px;
+    transition: color 0.2s;
+  }
+
+  .accordion-trigger:hover { color: var(--gold); }
+
+  .accordion-icon {
+    font-size: 20px;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+    color: var(--gold);
+  }
+
+  .accordion-item.open .accordion-icon { transform: rotate(45deg); }
+
+  .accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+
+  .accordion-item.open .accordion-content { max-height: 500px; }
+
+  .accordion-body {
+    padding-bottom: 24px;
+    color: var(--ink-light);
+    font-size: 15.5px;
+    line-height: 1.85;
+  }
+
+  /* ── REFLECTION PATH TIMELINE ── */
+  .timeline {
+    position: relative;
+    padding-left: 48px;
+    margin: 48px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 48px;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -43px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--gold);
+    background: var(--white);
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+
+  .timeline-item:hover .timeline-dot { background: var(--gold); }
+
+  .timeline-step {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .timeline-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .timeline-text {
+    font-size: 15px;
+    color: var(--ink-light);
+    margin: 0;
+  }
+
+  /* ── FULL-WIDTH PANEL ── */
+  .panel {
+    background: var(--warm-gray);
+    padding: 80px;
+    margin: 0;
+  }
+
+  .panel-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── FINAL CTA ── */
+  #cta {
+    padding: 120px 80px;
+    text-align: center;
+    background: var(--white);
+    max-width: 100%;
+  }
+
+  .cta-inner { max-width: 700px; margin: 0 auto; }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 68px);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 32px;
+  }
+
+  .cta-text {
+    max-width: 50ch;
+    margin: 0 auto 48px;
+    color: var(--ink-light);
+    font-size: 16px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 80px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--ink-light);
+  }
+
+  /* ── REVEAL ANIMATIONS ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(24px); }
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 0.06; }
+    from { opacity: 0; }
+  }
+
+  /* ── INTERACTIVE EXPERIMENT ── */
+  #experiment {
+    background: var(--ink);
+    padding: 80px;
+    margin: 0;
+    color: var(--white);
+  }
+
+  .experiment-inner { max-width: 1100px; margin: 0 auto; }
+
+  .experiment-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .experiment-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 48px;
+  }
+
+  .nodes-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .node {
+    padding: 10px 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+  }
+
+  .node:hover, .node.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(184,134,11,0.1);
+  }
+
+  .unity-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    color: var(--white);
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 32px;
+    transition: all 0.4s;
+  }
+
+  .unity-arrow {
+    color: var(--gold);
+    font-size: 20px;
+  }
+
+  .unity-result {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-chapters { display: none; }
+    #hero, section { padding: 80px 24px; }
+    .big-quote, .panel, #experiment, #cta { padding: 60px 24px; }
+    .hero-ornament { display: none; }
+    footer { flex-direction: column; gap: 12px; text-align: center; padding: 32px 24px; }
+  }
+</style>
+</head>
+
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">Le Chemin des Patterns</span>
+  <ul class="nav-chapters">
+    <li><a href="#patterns">Patterns</a></li>
+    <li><a href="#niveaux">Niveaux</a></li>
+    <li><a href="#gap">Le Gap</a></li>
+    <li><a href="#forces">Forces</a></li>
+    <li><a href="#sommet">Le Sommet</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="max-width:100%; padding-top:140px;">
+  <div class="hero-number">Une invitation à voir autrement</div>
+  <h1 class="hero-title">Regardez votre <em>main</em>.</h1>
+  <p class="hero-subtitle">Cinq doigts. Chacun différent. Chacun séparé. Et pourtant — ensemble, ils forment quelque chose qui peut caresser, créer, tenir. Ce site est une invitation à suivre cette observation jusqu'où elle mène.</p>
+  <a href="#patterns" class="hero-cta">Commencer le chemin</a>
+  <div class="hero-ornament">∞</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 1 : LES PATTERNS -->
+<section id="patterns">
+  <div class="section-label reveal">I — L'observation fondamentale</div>
+  <h2 class="section-title reveal">Le monde est <em>tissé</em><br>de patterns</h2>
+
+  <p class="reveal">Nous passons notre vie entourés de choses qui s'organisent. Des éléments séparés qui, ensemble, forment quelque chose de plus grand qu'eux-mêmes. Ce n'est pas une métaphore poétique. C'est l'observation la plus concrète qui soit.</p>
+
+  <p class="reveal">Regardez autour de vous <em>maintenant</em>. Vous verrez ce mouvement partout : du multiple vers l'un.</p>
+
+  <div class="examples-grid reveal">
+    <div class="example-card">
+      <span class="example-icon">🎵</span>
+      <div class="example-title">Une chanson</div>
+      <p class="example-text">Des notes séparées dans le temps. Chacune ne dure qu'un instant. Pourtant ensemble elles forment une mélodie — que vous reconnaissez, qui vous émeut, qui reste en vous.</p>
+      <div class="example-pattern">Plusieurs notes → une mélodie</div>
+    </div>
+    <div class="example-card">
+      <span class="example-icon">👨‍👩‍👧‍👦</span>
+      <div class="example-title">Une famille</div>
+      <p class="example-text">Des individus avec des caractères opposés, des désaccords fréquents. Pourtant quelque chose persiste qu'on appelle "notre famille" — avec sa culture propre, ses habitudes, sa façon d'être.</p>
+      <div class="example-pattern">Plusieurs personnes → une unité familiale</div>
+    </div>
+    <div class="example-card">
+      <span class="example-icon">🌿</span>
+      <div class="example-title">Un arbre</div>
+      <p class="example-text">Des milliers de feuilles, des centaines de branches, des millions de cellules. Et pourtant : un seul arbre, avec sa forme reconnaissable, sa façon de chercher la lumière.</p>
+      <div class="example-pattern">Millions de cellules → un être vivant</div>
+    </div>
+    <div class="example-card">
+      <span class="example-icon">🗣️</span>
+      <div class="example-title">Cette phrase</div>
+      <p class="example-text">Des lettres. Des mots. Des virgules. Des sons. Tous séparés, tous différents. Et pourtant vous lisez non pas des symboles mais un sens — quelque chose qui entre dans votre esprit d'un coup.</p>
+      <div class="example-pattern">Plusieurs mots → une signification</div>
+    </div>
+    <div class="example-card">
+      <span class="example-icon">🏙️</span>
+      <div class="example-title">Une ville</div>
+      <p class="example-text">Des milliers d'inconnus qui ne se rencontreront jamais. Et pourtant on dit "Paris a du caractère", "New York ne dort jamais". La ville existe vraiment, au-delà de ses habitants.</p>
+      <div class="example-pattern">Millions d'habitants → une identité urbaine</div>
+    </div>
+    <div class="example-card">
+      <span class="example-icon">🧠</span>
+      <div class="example-title">Vous</div>
+      <p class="example-text">37 000 milliards de cellules. Vos cellules d'aujourd'hui ne sont pas celles de votre enfance — elles sont renouvelées presque entièrement en quelques années. Et pourtant : vous êtes toujours vous.</p>
+      <div class="example-pattern">Milliards de cellules → un "je"</div>
+    </div>
+  </div>
+
+  <div class="question-block reveal">
+    <p>Qu'est-ce qui fait que ces éléments forment <em>un</em> et pas juste une collection de choses ? Et si c'était cette question — la plus simple du monde — qui était aussi la plus importante ?</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIMENT SECTION -->
+<div id="experiment">
+  <div class="experiment-inner">
+    <div class="experiment-sub">EXPÉRIENCE INTERACTIVE</div>
+    <h3 class="experiment-title">Voyez-le vous-même</h3>
+    <p style="color:rgba(255,255,255,0.6); margin-bottom:32px; font-size:15px;">Choisissez des éléments séparés. Observez ce qui se forme quand ils s'organisent ensemble.</p>
+
+    <div id="experiment-selector">
+      <!-- Les ensembles seront générés par JS -->
+    </div>
+
+    <div class="nodes-container" id="nodes"></div>
+    <div class="unity-display" id="unity-display">
+      <span style="color:rgba(255,255,255,0.3); font-size:18px; font-style:italic;">Sélectionnez des éléments ci-dessus...</span>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SECTION 2 : LES NIVEAUX -->
+<section id="niveaux">
+  <div class="section-label reveal">II — La profondeur de la réalité</div>
+  <h2 class="section-title reveal">Ce qui est <em>au-dessus</em><br>est plus réel, pas moins</h2>
+
+  <p class="reveal">Notre époque a une intuition : ce qui est "vrai", c'est ce qui est petit. Les atomes sont réels. Les molécules sont réelles. Mais une ville ? Une nation ? C'est "juste des mots", disent certains. "Juste des conventions."</p>
+
+  <p class="reveal">Faisons un test simple. Si une ville n'est "que" ses habitants, alors si on les déplace tous et qu'on les remplace par de nouveaux — c'est une autre ville ? C'est ce qu'on fait pour Paris depuis 2000 ans. Et pourtant Paris continue d'exister, avec son caractère, son histoire, ses règles propres qui s'imposent à chacun de ses habitants.</p>
+
+  <div class="question-block reveal">
+    <p>Quelque chose qui dure depuis 2000 ans, qui forme les gens qui y vivent, qui a une volonté propre — est-ce que c'est "moins réel" qu'un atome qui ne dure qu'une fraction de seconde ?</p>
+  </div>
+
+  <p class="reveal">Voici une idée qui change tout : la réalité est organisée en niveaux. Et les niveaux supérieurs ne sont pas moins réels. Ils <strong>gouvernent</strong> les niveaux inférieurs.</p>
+
+  <div class="hierarchy reveal">
+    <div class="hierarchy-row">
+      <div class="hierarchy-level">∞</div>
+      <div class="hierarchy-bar" style="width:140px"></div>
+      <div class="hierarchy-name">La source de tout</div>
+    </div>
+    <div class="hierarchy-row">
+      <div class="hierarchy-level">7</div>
+      <div class="hierarchy-bar" style="width:120px"></div>
+      <div class="hierarchy-name">Civilisations</div>
+      <div class="hierarchy-sub">forment des nations</div>
+    </div>
+    <div class="hierarchy-row">
+      <div class="hierarchy-level">6</div>
+      <div class="hierarchy-bar" style="width:102px"></div>
+      <div class="hierarchy-name">Nations</div>
+      <div class="hierarchy-sub">forment des villes</div>
+    </div>
+    <div class="hierarchy-row">
+      <div class="hierarchy-level">5</div>
+      <div class="hierarchy-bar" style="width:86px"></div>
+      <div class="hierarchy-name">Cités</div>
+      <div class="hierarchy-sub">forment des familles</div>
+    </div>
+    <div class="hierarchy-row">
+      <div class="hierarchy-level">4</div>
+      <div class="hierarchy-bar" style="width:70px"></div>
+      <div class="hierarchy-name">Familles</div>
+      <div class="hierarchy-sub">forment des personnes</div>
+    </div>
+    <div class="hierarchy-row">
+      <div class="hierarchy-level">3</div>
+      <div class="hierarchy-bar" style="width:54px"></div>
+      <div class="hierarchy-name">Personnes</div>
+      <div class="hierarchy-sub">organisent des organes</div>
+    </div>
+    <div class="hierarchy-row">
+      <div class="hierarchy-level">2</div>
+      <div class="hierarchy-bar" style="width:38px"></div>
+      <div class="hierarchy-name">Organes</div>
+      <div class="hierarchy-sub">gouvernent des cellules</div>
+    </div>
+    <div class="hierarchy-row">
+      <div class="hierarchy-level">1</div>
+      <div class="hierarchy-bar" style="width:22px"></div>
+      <div class="hierarchy-name">Cellules</div>
+      <div class="hierarchy-sub">composées d'atomes</div>
+    </div>
+  </div>
+
+  <p class="reveal">Ce qui est frappant dans cette hiérarchie : <strong>chaque niveau supérieur contraint les niveaux inférieurs</strong>. Votre identité — vos valeurs, vos désirs, vos peurs — contraint et dirige vos milliards de cellules. Une loi de la ville peut envoyer quelqu'un en prison. Un hymne national peut pousser un homme à mourir.</p>
+
+  <p class="reveal">Ce n'est pas le bas qui dicte le haut. C'est le haut qui descend sur le bas.</p>
+
+  <div class="question-block reveal">
+    <p>Si chaque niveau supérieur gouverne les niveaux inférieurs, et si la hiérarchie remonte indéfiniment — où s'arrête-t-elle ? Ou bien : qu'est-ce qui se trouve tout en haut ?</p>
+  </div>
+</section>
+
+<!-- GRANDE CITATION -->
+<div class="big-quote">
+  <blockquote>
+    "Nommer quelque chose, c'est lui reconnaître une unité. Et cette unité, vous ne l'avez pas inventée — vous l'avez <em>découverte</em>."
+  </blockquote>
+  <cite>— Sur l'acte de nommer</cite>
+</div>
+
+<div class="divider"></div>
+
+<!-- SECTION 3 : LE GAP -->
+<section id="gap">
+  <div class="section-label reveal">III — Ce que vous savez sans l'avoir appris</div>
+  <h2 class="section-title reveal">L'écart que<br>vous <em>sentez</em></h2>
+
+  <p class="reveal">Il existe quelque chose d'étrange dans l'expérience humaine. Quelque chose que personne ne vous a enseigné, et que pourtant vous connaissez depuis l'enfance.</p>
+
+  <p class="reveal">C'est le sentiment que <strong>les choses devraient être autrement qu'elles ne sont</strong>.</p>
+
+  <div class="accordion reveal">
+    <div class="accordion-item">
+      <button class="accordion-trigger">
+        La mort d'un enfant nous semble injuste
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          Un animal ne ressent pas l'injustice de la mort. Il ressent la peur, la douleur — mais pas l'injustice. L'être humain, lui, ressent que quelque chose <em>ne devrait pas être ainsi</em>. D'où vient ce "devrait" ? De quelle loi vient-il ? Personne ne l'a écrite nulle part — et pourtant vous la connaissez.
+        </div>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-trigger">
+        La trahison d'un ami nous blesse profondément
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          Pas seulement parce qu'elle est inconfortable. Mais parce qu'elle est <em>fausse</em>. Elle viole quelque chose. Une amitié est supposée être d'une certaine façon — et quand elle ne l'est pas, vous sentez que la réalité a été blessée, pas seulement votre humeur.
+        </div>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-trigger">
+        La beauté nous touche comme un souvenir
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          Quand vous voyez un coucher de soleil extraordinaire, une cathédrale majestueuse, un visage qui rayonne de bonté — vous ne ressentez pas seulement du plaisir. Vous ressentez quelque chose comme une <em>reconnaissance</em>. Comme si vous reconnaissiez un endroit où vous étiez déjà allé, sans pouvoir vous en souvenir.
+        </div>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-trigger">
+        Nous jugeons les civilisations du passé
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          Nous disons que l'esclavage était mal. Mais de quel droit ? Ils avaient leurs propres codes moraux. Si la morale est purement culturelle, nous ne pouvons pas les juger. Et pourtant nous le faisons — parce qu'en nous, il y a quelque chose qui sait qu'il y a une différence entre le juste et l'injuste qui dépasse les cultures.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="question-block reveal">
+    <p>D'où vient en vous cette idée que les choses <em>devraient</em> être autrement qu'elles ne sont ? Avez-vous jamais réfléchi à l'origine de ce sentiment ?</p>
+  </div>
+
+  <p class="reveal">Ce sentiment — cette nostalgie d'un état que vous n'avez jamais connu mais que vous portez en vous — est peut-être l'indice le plus profond de la condition humaine. <strong>Vous portez en vous le souvenir d'une plénitude perdue.</strong></p>
+
+  <p class="reveal">Les traditions anciennes ont toutes essayé de nommer cela : la chute, l'exil, le karma, le voile de Maya. Des mots différents pour la même blessure. Quelque chose s'est rompu. Et nous vivons dans cette rupture.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- PANEL : SECTION 4 : LES FORCES -->
+<div class="panel" id="forces">
+  <div class="panel-inner">
+    <div class="section-label reveal">IV — Ce qui nous traverse</div>
+    <h2 class="section-title reveal">Les forces qui<br>vous <em>habitent</em></h2>
+
+    <p class="reveal">Voici une expérience de pensée. Imaginez deux pays qui entrent en guerre. Personne parmi les dirigeants ne souhaitait vraiment cette guerre au départ. Chacun voulait défendre ses intérêts, son honneur, sa sécurité. Et pourtant — la guerre arrive. Elle a comme une volonté propre.</p>
+
+    <p class="reveal">Elle a une <strong>forme reconnaissable</strong> dans toutes les cultures et tous les siècles. Ses caractéristiques sont constantes. Elle produit les mêmes effets, les mêmes comportements, les mêmes désirs dans des peuples qui ne se sont jamais rencontrés.</p>
+
+    <p class="reveal">Pensez aussi à l'amour. À la quête de justice. À la peur de l'oubli. À l'envie de créer. Ce sont des forces qui vous traversent — qui existaient avant vous, qui existeront après vous. Des forces qui ont une <em>direction</em>, une <em>volonté propre</em>.</p>
+
+    <div class="examples-grid reveal" style="margin-top:48px;">
+      <div class="example-card">
+        <span class="example-icon">⚔️</span>
+        <div class="example-title">La guerre</div>
+        <p class="example-text">Existe depuis les premières communautés humaines. A les mêmes caractéristiques sur tous les continents. "Utilise" les hommes pour ses fins. Persiste après la mort de tous ceux qui l'ont menée.</p>
+      </div>
+      <div class="example-card">
+        <span class="example-icon">❤️</span>
+        <div class="example-title">L'amour</div>
+        <p class="example-text">Aucune culture n'a pu l'éradiquer. Résiste à la logique, à l'intérêt, à la raison. Pousse les hommes à des actes qu'ils n'auraient jamais imaginés. A sa propre grammaire, universelle.</p>
+      </div>
+      <div class="example-card">
+        <span class="example-icon">⚖️</span>
+        <div class="example-title">La justice</div>
+        <p class="example-text">Chaque peuple, à chaque époque, a eu un sentiment de ce qui est juste — même avec des contenus différents. La forme est universelle. Nous naissons avec cette exigence en nous.</p>
+      </div>
+    </div>
+
+    <div class="question-block reveal" style="background: rgba(212,160,23,0.15);">
+      <p>Si vous célébrez quelque chose — que ce soit une équipe de football, une nation, un idéal — cela change-t-il qui vous êtes ? Cela vous oriente-t-il différemment dans la vie ?</p>
+    </div>
+
+    <p class="reveal">Les anciennes cultures adoraient des dieux de la guerre, de l'amour, de la justice. Ils n'étaient pas naïfs — ils avaient <em>intuitionné</em> quelque chose de réel : que ces forces existent au-delà des individus, qu'elles ont une personnalité, qu'elles peuvent être cultivées ou négligées.</p>
+
+    <p class="reveal">Ce que vous célébrез vous forme. Ce que vous adorez — au sens large — devient votre centre de gravité. <strong>Vous devenez ce que vous vénérez.</strong> C'est vrai pour les individus. C'est vrai pour les civilisations.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SECTION 5 : LE SOMMET -->
+<section id="sommet">
+  <div class="section-label reveal">V — Là où tout converge</div>
+  <h2 class="section-title reveal">La question<br>du <em>sommet</em></h2>
+
+  <p class="reveal">Nous avons suivi une observation simple : les choses s'organisent en patterns. Ces patterns s'emboîtent en niveaux. Les niveaux supérieurs gouvernent les inférieurs. Certaines forces traversent le temps et les cultures comme si elles avaient une vie propre.</p>
+
+  <p class="reveal">Une question s'impose alors, naturellement :</p>
+
+  <div class="question-block reveal" style="margin-bottom: 48px;">
+    <p>Est-ce que cette hiérarchie de niveaux continue indéfiniment sans rien en haut — ou bien converge-t-elle vers quelque chose ?</p>
+  </div>
+
+  <div class="timeline reveal">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-step">POSITION A</div>
+      <div class="timeline-title">Ça s'arrête à l'être humain</div>
+      <p class="timeline-text">Nous sommes le niveau le plus élevé que nous connaissons. Les patterns sont des constructions de notre esprit. La conscience est un produit du cerveau. Rien au-dessus. C'est possible — mais alors d'où vient la conscience elle-même ? Et pourquoi s'arrêter là ?</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-step">POSITION B</div>
+      <div class="timeline-title">Ça continue sans fin</div>
+      <p class="timeline-text">La hiérarchie monte à l'infini, sans source ni sommet. Mais dans ce cas, rien n'est vraiment ancré. Tout flotte. Pourquoi quelque chose plutôt que rien ? La question reste sans réponse.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-step">POSITION C</div>
+      <div class="timeline-title">Il existe une source ultime</div>
+      <p class="timeline-text">La hiérarchie converge vers une unité source — non pas froide et mécanique, mais intelligente et voulante. Ce que les traditions appellent Dieu, le Logos, le Tao, le Brahman. Pas une idée abstraite : une réalité vivante dont tous les niveaux émanent et vers laquelle ils convergent.</p>
+    </div>
+  </div>
+
+  <p class="reveal">Ce qui distingue cette "source ultime" d'une simple idée abstraite, c'est qu'elle n'est pas une force froide. À chaque niveau de la réalité que nous avons observé, l'unité qui organise la multiplicité est <strong>purposeful</strong> — elle a une direction, un but. La vie cherche la lumière. L'amour cherche l'union. La justice cherche l'équilibre. Ces dynamiques convergent vers quelque chose.</p>
+
+  <div class="question-block reveal">
+    <p>Si la source de tout était non seulement intelligente mais aimante — est-ce que cela changerait la façon dont vous regardez ce qui vous arrive ? Comment vous comprendriez votre propre existence ?</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 6 : INCARNATION / RÉSURRECTION -->
+<div class="panel">
+  <div class="panel-inner">
+    <div class="section-label reveal">VI — Le scandale central</div>
+    <h2 class="section-title reveal">Et si le sommet<br>était <em>descendu</em> ?</h2>
+
+    <p class="reveal">La prétention chrétienne est la plus audacieuse qui soit. Elle ne dit pas : "Il existe quelque chose d'infini et de divin quelque part." Toutes les religions disent ça à leur façon. Elle dit quelque chose de beaucoup plus précis et dérangeant :</p>
+
+    <p class="reveal"><strong>Le pattern ultime de toute réalité — la source de tous les patterns, l'unité dans laquelle toute multiplicité trouve son sens — s'est fait un homme particulier, dans un lieu particulier, à un moment particulier de l'histoire.</strong></p>
+
+    <p class="reveal">C'est ce qu'on appelle l'Incarnation. Et la question n'est pas d'abord "est-ce possible ?" mais "qu'est-ce que ça signifierait si c'était vrai ?"</p>
+
+    <div class="question-block reveal">
+      <p>Si la source de toute réalité avait voulu se révéler à des êtres comme nous — des êtres qui apprennent par des histoires, des visages, des gestes concrets — comment s'y serait-elle prise autrement ?</p>
+    </div>
+
+    <p class="reveal">Et la résurrection ? Si les patterns ont une réalité qui transcende leur substrat matériel — si vous êtes toujours vous malgré le renouvellement complet de vos cellules, si Paris reste Paris malgré 2000 ans de changements — alors l'idée que l'identité d'une personne persiste au-delà de la mort du corps n'est pas une absurdité. C'est la conséquence logique de tout ce que nous avons observé.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SECTION 7 : POUR ALLER PLUS LOIN -->
+<section>
+  <div class="section-label reveal">VII — Là où vous en êtes</div>
+  <h2 class="section-title reveal">Ce chemin<br>est le <em>vôtre</em></h2>
+
+  <p class="reveal">Ce site ne cherche pas à vous convaincre de quoi que ce soit. Il cherche à vous inviter à regarder plus attentivement ce que vous avez sous les yeux depuis toujours.</p>
+
+  <p class="reveal">Peut-être que vous êtes croyant et que ce chemin vous a permis de voir votre foi autrement — non plus comme un saut dans le vide, mais comme la conclusion naturelle d'une observation rigoureuse du réel.</p>
+
+  <p class="reveal">Peut-être que vous êtes athée ou agnostique et que certaines de ces questions vous ont donné envie de pousser plus loin — sans vous forcer à aucune conclusion.</p>
+
+  <p class="reveal">Dans les deux cas, une chose est sûre : <strong>ces questions sont les bonnes questions</strong>. Celles qu'on ne peut pas éviter si on veut vivre avec les yeux ouverts.</p>
+
+  <div class="accordion reveal">
+    <div class="accordion-item">
+      <button class="accordion-trigger">
+        Pour aller plus loin si vous êtes croyant
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          Prenez un texte de la Bible ou de votre tradition et lisez-le en cherchant les patterns : quels sont les multiples ? quelle est l'unité vers laquelle ils convergent ? à quel niveau de la hiérarchie sommes-nous ? Comment ce texte résonne-t-il avec votre vie concrète aujourd'hui ? La foi n'est pas un saut dans le vide — c'est une façon de voir qui illumine tout le reste.
+        </div>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-trigger">
+        Pour aller plus loin si vous n'êtes pas croyant
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          Essayez ceci : pendant une semaine, chaque fois que vous rencontrez quelque chose d'émouvant, de beau, ou d'injuste — demandez-vous d'où vient votre réaction. Pas "pourquoi j'aime ça" au sens neurologique, mais : qu'est-ce que cette réaction <em>suppose</em> sur la nature du réel ? Cette simple observation peut être le début d'un voyage philosophique sérieux.
+        </div>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <button class="accordion-trigger">
+        Une question à méditer longuement
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-content">
+        <div class="accordion-body">
+          Qu'est-ce que vous vénérez ? Pas au sens religieux du terme — mais au sens large : vers quoi orientez-vous votre vie ? Qu'est-ce qui est au centre de votre cité intérieure ? La santé ? La carrière ? Une personne ? Un idéal ? Et est-ce que ce centre est à la hauteur de tout ce que vous êtes ?
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<div id="cta">
+  <div class="cta-inner">
+    <div class="section-label reveal" style="justify-content:center;">Une dernière question</div>
+    <h2 class="cta-title reveal">Qu'est-ce que vous <em>vénérez</em> vraiment ?</h2>
+    <p class="cta-text reveal">Toute civilisation a eu un centre — quelque chose au milieu de la place, plus haut que les autres bâtiments, vers lequel tout convergeait. Un lieu qui rappelait à chacun pourquoi ils existaient ensemble. Qu'est-ce qui joue ce rôle dans votre vie ?</p>
+
+    <div class="question-block reveal" style="margin: 0 auto; text-align:left; display:inline-block;">
+      <p>Si demain vous pouviez voir avec une clarté absolue ce qui est au fond de toute réalité — seriez-vous prêt à en changer votre façon de vivre ?</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-text">Le Chemin des Patterns — Une invitation à voir autrement</span>
+  <span class="footer-text">Pour tous — croyants, chercheurs, sceptiques</span>
+</footer>
+
+<script>
+// ── PROGRESS BAR ──
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = (scrollTop / docHeight) * 100;
+  document.getElementById('progress-bar').style.width = progress + '%';
+});
+
+// ── REVEAL ON SCROLL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => observer.observe(el));
+
+// ── ACCORDION ──
+document.querySelectorAll('.accordion-trigger').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.closest('.accordion-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.accordion-item.open').forEach(el => el.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+
+// ── EXPERIMENT ──
+const experiments = [
+  {
+    label: "Une équipe",
+    elements: ["Un gardien", "Un défenseur", "Un milieu", "Un attaquant", "Un entraîneur"],
+    unity: "→ une équipe avec son style de jeu, son identité, son histoire",
+    reveal: "L'équipe existe au-delà de ses joueurs. Elle persiste quand ils partent."
+  },
+  {
+    label: "Un orchestre",
+    elements: ["Un violon", "Un piano", "Une flûte", "Une contrebasse", "Un chef"],
+    unity: "→ une symphonie qui dépasse chaque instrument",
+    reveal: "La mélodie n'est dans aucun instrument séparé. Elle naît de leur relation."
+  },
+  {
+    label: "Une conversation",
+    elements: ["Des mots", "Des silences", "Un regard", "Un geste", "Une intention"],
+    unity: "→ une rencontre qui change les deux personnes",
+    reveal: "Une conversation vraie crée quelque chose qui n'existait pas avant."
+  },
+  {
+    label: "Un repas de famille",
+    elements: ["La nourriture", "Les histoires", "Les rires", "Les tensions", "La table elle-même"],
+    unity: "→ un rituel qui forge une identité commune",
+    reveal: "Le repas est plus que ce qu'on mange. C'est ce qui nous lie."
+  }
+];
+
+let currentExp = 0;
+let selectedNodes = new Set();
+
+function buildExperiment(idx) {
+  const exp = experiments[idx];
+  selectedNodes.clear();
+
+  // Selector buttons
+  const selContainer = document.getElementById('experiment-selector');
+  selContainer.innerHTML = '';
+  const selLabel = document.createElement('div');
+  selLabel.style.cssText = 'font-family:DM Mono,monospace;font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.4);margin-bottom:16px;text-transform:uppercase;';
+  selLabel.textContent = 'Choisir un contexte :';
+  selContainer.appendChild(selLabel);
+  const selBtns = document.createElement('div');
+  selBtns.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:36px;';
+  experiments.forEach((e, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = e.label;
+    btn.style.cssText = `padding:7px 16px;border:1px solid ${i===idx ? '#B8860B' : 'rgba(255,255,255,0.2)'};background:${i===idx ? 'rgba(184,134,11,0.15)' : 'none'};color:${i===idx ? '#D4A017' : 'rgba(255,255,255,0.5)'};font-family:Libre Baskerville,serif;font-size:13px;cursor:pointer;transition:all .2s;`;
+    btn.addEventListener('click', () => { currentExp = i; buildExperiment(i); });
+    selBtns.appendChild(btn);
+  });
+  selContainer.appendChild(selBtns);
+
+  // Nodes
+  const nodesEl = document.getElementById('nodes');
+  nodesEl.innerHTML = '';
+  exp.elements.forEach(el => {
+    const node = document.createElement('div');
+    node.className = 'node';
+    node.textContent = el;
+    node.addEventListener('click', () => {
+      node.classList.toggle('active');
+      if (selectedNodes.has(el)) selectedNodes.delete(el);
+      else selectedNodes.add(el);
+      updateUnity();
+    });
+    nodesEl.appendChild(node);
+  });
+
+  document.getElementById('unity-display').innerHTML = `<span style="color:rgba(255,255,255,0.3);font-size:18px;font-style:italic;">Sélectionnez des éléments ci-dessus...</span>`;
+}
+
+function updateUnity() {
+  const exp = experiments[currentExp];
+  const display = document.getElementById('unity-display');
+  if (selectedNodes.size === 0) {
+    display.innerHTML = `<span style="color:rgba(255,255,255,0.3);font-size:18px;font-style:italic;">Sélectionnez des éléments ci-dessus...</span>`;
+  } else if (selectedNodes.size >= exp.elements.length - 1) {
+    display.innerHTML = `<span class="unity-arrow">✦</span><span class="unity-result">${exp.unity}</span>`;
+    setTimeout(() => {
+      display.innerHTML += `<br><br><span style="font-size:14px;color:rgba(255,255,255,0.5);font-style:italic;display:block;padding-top:16px;">${exp.reveal}</span>`;
+    }, 600);
+  } else {
+    display.innerHTML = `<span style="color:rgba(255,255,255,0.4);font-size:17px;font-style:italic;">Continuez à sélectionner pour voir l'unité apparaître...</span>`;
+  }
+}
+
+buildExperiment(0);
+
+// ── HIERARCHY BARS ANIMATION ON SCROLL ──
+const hierarchyObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.hierarchy-bar').forEach(bar => {
+        bar.style.transition = 'width 0.8s ease, opacity 0.4s';
+      });
+    }
+  });
+}, { threshold: 0.3 });
+const hier = document.querySelector('.hierarchy');
+if (hier) hierarchyObserver.observe(hier);
+</script>
+
+</body>
+</html>
